@@ -1,7 +1,11 @@
 # Despliegue de Spooty (imagen `diegogmx/spooty`)
 
-Guía para poner en marcha Spooty con Podman o Docker usando la imagen publicada
+Guía para poner en marcha Spooty con **Podman o Docker** usando la imagen publicada
 en Docker Hub: **`docker.io/diegogmx/spooty:latest`**.
+
+La imagen y el `compose.yaml` son compatibles con ambos motores. Todos los comandos de esta
+guía que usan `podman` funcionan igual sustituyéndolo por `docker` (y `podman compose` por
+`docker compose`).
 
 Antes de nada: los cambios técnicos respecto al proyecto original están documentados en
 [`CHANGES.md`](./CHANGES.md).
@@ -25,7 +29,7 @@ Spooty es una aplicación web que:
 
 ## Requisitos
 
-- Podman o Docker (con Compose).
+- **Podman o Docker** (ambos soportados, con Compose en cualquiera de los dos).
 - Arquitectura **amd64/x86_64** (la imagen publicada es `linux/amd64`).
 - Conectividad a YouTube.
 - Para construir la imagen: ~8 GB de RAM recomendables (en Podman Machine de macOS,
@@ -39,7 +43,12 @@ Spooty es una aplicación web que:
 mkdir -p spooty
 cd spooty
 curl -O https://raw.githubusercontent.com/dgmx/spooty/main/compose.yaml
-podman compose up -d      # o: docker compose up -d
+
+# Podman
+podman compose up -d
+
+# Docker
+docker compose up -d
 ```
 
 Abre <http://localhost:3000>, pega la URL de una playlist de Spotify y espera a que
@@ -58,7 +67,9 @@ Puedes cambiarlas con variables de entorno:
 SPOOTY_DOWNLOADS=/ruta/a/musica SPOOTY_CONFIG=/ruta/a/config podman compose up -d
 ```
 
-### Sin Compose (`podman run`)
+### Sin Compose
+
+Con Podman:
 
 ```shell
 podman run -d --name spooty \
@@ -67,6 +78,17 @@ podman run -d --name spooty \
   -v /ruta/a/descargas:/spooty/backend/downloads \
   -v /ruta/a/config:/spooty/backend/config \
   docker.io/diegogmx/spooty:latest
+```
+
+Con Docker:
+
+```shell
+docker run -d --name spooty \
+  --restart unless-stopped \
+  -p 3000:3000 \
+  -v /ruta/a/descargas:/spooty/backend/downloads \
+  -v /ruta/a/config:/spooty/backend/config \
+  diegogmx/spooty:latest
 ```
 
 ---
@@ -94,16 +116,19 @@ Los valores por defecto de la imagen están en `src/backend/.env.docker`.
 
 ## Construir la imagen desde el código
 
+Funciona igual con Podman y con Docker:
+
 ```shell
 git clone https://github.com/dgmx/spooty.git
 cd spooty
-podman build -t diegogmx/spooty:latest .
+
+podman build -t diegogmx/spooty:latest .   # o: docker build -t diegogmx/spooty:latest .
 ```
 
 Y arrancar:
 
 ```shell
-podman compose up -d
+podman compose up -d   # o: docker compose up -d
 ```
 
 ### Mantener `yt-dlp` actualizado
@@ -113,8 +138,8 @@ si YouTube vuelve a cambiar y aparecen errores 403 u "requested format not avail
 basta con reconstruir y desplegar:
 
 ```shell
-podman build -t diegogmx/spooty:latest .
-podman compose up -d
+podman build -t diegogmx/spooty:latest .   # o: docker build -t diegogmx/spooty:latest .
+podman compose up -d                       # o: docker compose up -d
 ```
 
 ---
@@ -122,10 +147,17 @@ podman compose up -d
 ## Operación
 
 ```shell
+# Podman
 podman compose logs -f spooty   # logs en vivo
 podman compose restart          # reiniciar
 podman compose down             # parar y borrar contenedor
 podman compose up -d            # arrancar de nuevo
+
+# Docker
+docker compose logs -f spooty
+docker compose restart
+docker compose down
+docker compose up -d
 ```
 
 ### Reintentar pistas fallidas

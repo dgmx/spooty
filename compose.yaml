@@ -1,3 +1,9 @@
+# Compatible con Podman y Docker:
+#   podman compose up -d      |  docker compose up -d
+#   podman compose down       |  docker compose down
+#
+# Rutas del host configurables (por defecto ./downloads y ./config):
+#   SPOOTY_DOWNLOADS=/ruta/a/musica SPOOTY_CONFIG=/ruta/a/config podman compose up -d
 services:
   spooty:
     image: docker.io/diegogmx/spooty:latest

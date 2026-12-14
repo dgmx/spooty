@@ -4,6 +4,10 @@ Descargador **self-hosted** de playlists de Spotify: lee la lista de Spotify y d
 audio de cada canción desde **YouTube**, lo convierte con `ffmpeg` (mp3 por defecto) y le
 añade metadatos (`title`, `artist`).
 
+Funciona igual con **Docker** y con **Podman**: la imagen es OCI estándar y el
+`compose.yaml` es compatible con `docker compose` y `podman compose`. Allí donde veas un
+comando con `podman`, puedes sustituirlo por `docker`.
+
 - Imagen lista para usar: **`docker.io/diegogmx/spooty:latest`**
 - Código: <https://github.com/dgmx/spooty>
 - Cambios técnicos detallados: [`docs/CHANGES.md`](docs/CHANGES.md)
@@ -42,7 +46,7 @@ añade metadatos (`title`, `artist`).
 
 Requisitos:
 
-- Podman o Docker (con Compose).
+- **Docker o Podman** (ambos soportados; con Compose en cualquiera de los dos).
 - Arquitectura **amd64/x86_64** (la imagen publicada es `linux/amd64`).
 - Acceso a YouTube.
 - Para construir en local: ~8 GB de RAM recomendables (con Podman Machine en macOS, 2 GB
@@ -51,13 +55,20 @@ Requisitos:
 ```shell
 mkdir -p spooty && cd spooty
 curl -O https://raw.githubusercontent.com/dgmx/spooty/main/compose.yaml
-podman compose up -d      # o: docker compose up -d
+
+# Podman
+podman compose up -d
+
+# Docker
+docker compose up -d
 ```
 
 Abre <http://localhost:3000>, pega la URL de una playlist pública de Spotify y espera a que
 la cola descargue las pistas.
 
 ### Sin Compose
+
+Con Podman:
 
 ```shell
 podman run -d --name spooty \
@@ -66,6 +77,17 @@ podman run -d --name spooty \
   -v /ruta/a/descargas:/spooty/backend/downloads \
   -v /ruta/a/config:/spooty/backend/config \
   docker.io/diegogmx/spooty:latest
+```
+
+El mismo comando con Docker:
+
+```shell
+docker run -d --name spooty \
+  --restart unless-stopped \
+  -p 3000:3000 \
+  -v /ruta/a/descargas:/spooty/backend/downloads \
+  -v /ruta/a/config:/spooty/backend/config \
+  diegogmx/spooty:latest
 ```
 
 ### El `compose.yaml` de este repo
@@ -83,7 +105,7 @@ services:
       - ${SPOOTY_CONFIG:-./config}:/spooty/backend/config
 ```
 
-Puedes cambiar las rutas del host sin editar el fichero:
+Puedes cambiar las rutas del host sin editar el fichero (mismo comando con `docker compose`):
 
 ```shell
 SPOOTY_DOWNLOADS=/ruta/a/musica SPOOTY_CONFIG=/ruta/a/config podman compose up -d
@@ -122,11 +144,14 @@ Ambos volúmenes son necesarios:
 
 ## Construir la imagen desde el código
 
+Funciona igual con Podman y con Docker (cambia solo el binario):
+
 ```shell
 git clone https://github.com/dgmx/spooty.git
 cd spooty
-podman build -t diegogmx/spooty:latest .
-podman compose up -d
+
+podman build -t diegogmx/spooty:latest .   # o: docker build -t diegogmx/spooty:latest .
+podman compose up -d                       # o: docker compose up -d
 ```
 
 ### Mantener `yt-dlp` actualizado
@@ -136,19 +161,28 @@ vuelve a cambiar y aparecen errores `403` o `requested format not available`, re
 despliega:
 
 ```shell
-podman build -t diegogmx/spooty:latest .
-podman compose up -d
+podman build -t diegogmx/spooty:latest .   # o: docker build -t diegogmx/spooty:latest .
+podman compose up -d                       # o: docker compose up -d
 ```
 
 ---
 
 ## Operación
 
+Los mismos comandos existen en Docker y en Podman:
+
 ```shell
+# Podman
 podman compose logs -f spooty   # logs en vivo
 podman compose restart          # reiniciar
 podman compose down             # parar y borrar el contenedor
 podman compose up -d            # arrancar de nuevo
+
+# Docker
+docker compose logs -f spooty
+docker compose restart
+docker compose down
+docker compose up -d
 ```
 
 Los estados de una pista son: `0 New`, `1 Searching`, `2 Queued`, `3 Downloading`,
