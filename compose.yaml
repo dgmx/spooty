@@ -1,0 +1,10 @@
+services:
+  spooty:
+    image: docker.io/diegogmx/spooty:latest
+    container_name: spooty
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - ${SPOOTY_DOWNLOADS:-./downloads}:/spooty/backend/downloads
+      - ${SPOOTY_CONFIG:-./config}:/spooty/backend/config
